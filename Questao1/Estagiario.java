@@ -10,6 +10,6 @@ public class Estagiario extends Funcionario {
    
     @Override
     public double calcularSalario(){
-     return aplicarAumento() + super.getSalario_base();
+     return aplicarAumento();
     }
 }

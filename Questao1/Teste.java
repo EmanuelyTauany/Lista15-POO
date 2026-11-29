@@ -1,5 +1,5 @@
-import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Scanner;
 
 public class Teste {
     
@@ -11,7 +11,7 @@ public class Teste {
     int resp; 
 
     do{
-    System.out.print("MENU: Departamentos\n1. Cadastrar novo departamento\n2.Cadastrar novo funcionário\n3.Aplicar aumento aos funcionários de um departamento\n4.Listar funcionários de um departamento\n5.Listar todos os departamentos, número de funcionarios e o valor total da folha de pagamento\n6. Exibir a folha de pagamento\n0.Sair\nR=");
+      System.out.print("\nMENU: Departamentos\n1. Cadastrar novo departamento\n2. Cadastrar novo funcionário\n3. Aplicar aumento aos funcionários de um departamento\n4. Listar funcionários de um departamento\n5. Listar departamentos, número de funcionarios e o valor total da folha de pagamento\n6. Exibir a folha de pagamento\n0. Sair\nR=");
       resp = scanner.nextInt();
       scanner.nextLine();
 
@@ -63,29 +63,46 @@ public static void cadastrarDepartamento(){
    Departamento dep = new Departamento(codigo, nome, sigla);
    departamentos.add(dep);
 
+   System.out.println("Departamento cadastrado com sucesso!");
+
 }
 
 public static void cadastrarFuncionario(){
    
    System.out.println("Digite a sigla do departamento que você deseja adicionar o novo funcionário:");
    String sigla = scanner.nextLine();
+   
+   try{
+   
+   boolean achou = false;
 
-   for(int i=0; i<departamentos.size(); i++){
+   for(int i=0; i<departamentos.size(); i++){  
+
       if(sigla.equals(departamentos.get(i).getSigla())){
+         
+         achou = true;
+
          System.out.println("Digite a matrícula do funcionário:");
          String matricula = scanner.nextLine();
          System.out.println("Digite o nome do funcionário:");
          String nome = scanner.nextLine();
          
-         double salario_b;
+         double salario_b = 0;
          
          do{
-         System.out.println("Digite o salário base do funcionário:");
+
+         try{
+                    
+          System.out.println("Digite o salário base do funcionário, em reais:");
          
-         salario_b = scanner.nextDouble();
+          salario_b = scanner.nextDouble();
          
          if(salario_b < 0){
            throw new ValorInvalidoException("Valor salarial inválido!");
+         }
+         
+         }catch(ValorInvalidoException e){
+          System.out.println(e.getMessage());
          }
          
          }while(salario_b < 0);
@@ -93,8 +110,9 @@ public static void cadastrarFuncionario(){
          int opc;
 
          do{
-         System.out.print("Digite qual tipo de funcionário você deesja cadastrar: 1. Gerente\n2. Assistente Administrativo\n3. Estagiário\nR= ");
+         System.out.print("Digite qual tipo de funcionário você deesja cadastrar:\n1. Gerente\n2. Assistente Administrativo\n3. Estagiário\nR= ");
          opc = scanner.nextInt();
+         
          switch(opc){
            case 1:
             Funcionario gerente = new Gerente(matricula, nome, salario_b);
@@ -120,69 +138,96 @@ public static void cadastrarFuncionario(){
             opc = 0;
          }
          }while(opc==0);
-      } else{
-         throw new DepartamentoNaoEncontradoException("Departamento " + sigla + " não encontrado!");
-      }
+      } 
+
+      
+   }
+
+   if(!achou){
+      throw new DepartamentoNaoEncontradoException("Departamento " + sigla + " não encontrado!");
    }
    
+   }catch(DepartamentoNaoEncontradoException e){
+         System.out.println(e.getMessage());
+   }
 }
 
 public static void aplicarAumentos(){
    System.out.println("Digite aqui a sigla do departamento que você deseja aumentar os salários:");
    String sigla = scanner.nextLine();
-   
-   for(int i=0; i<departamentos.size(); i++){
+    
+   try{
+    boolean achou = false;
+    
+    for(int i=0; i<departamentos.size(); i++){
+
     if(sigla.equals(departamentos.get(i).getSigla())){
        Departamento dp_escolhido = departamentos.get(i);
-      for(int y=0; y<dp_escolhido.getFuncionarios().size(); y++){
-         double aumento = dp_escolhido.getFuncionarios().get(i).aplicarAumento();
-         System.out.println("Funcionário: " + dp_escolhido.getFuncionarios().get(i).getNome() + "\nAumento de salário: R$" + aumento);
-      }
-    }else{
+       achou = true;   
+       System.out.println("\nFuncionários afetados:");
+       
+       for(int y=0; y<dp_escolhido.getFuncionarios().size(); y++){
+         double aumento = dp_escolhido.getFuncionarios().get(y).aplicarAumento();
+         System.out.println("\nNome do funcionário: " + dp_escolhido.getFuncionarios().get(y).getNome() + "\nAumento de salário: R$" + aumento);
+       }
+
+     }
+    
+    }
+    
+    if(!achou){
       throw new DepartamentoNaoEncontradoException("Departamento " + sigla + " não encontrado.");
     }
-   }
+
+   }catch(DepartamentoNaoEncontradoException e){
+      System.out.println(e.getMessage());
+   
+   }  
+ 
 }
 
 public static void listarFuncionarios(){
   System.out.println("Digite a sigla do departamento que você deseja consultar:");
   String sigla = scanner.nextLine();
-  
-  boolean achou = false;
-  for(int i=0; i<departamentos.size(); i++){
-   if(sigla.equals(departamentos.get(i).getSigla())){
-    achou = true;
-    for(Funcionario y: departamentos.get(i).getFuncionarios()){
-     System.out.println("Nome do funcionário:" + y.getNome() + "Matrícula:" + y.getMatricula() + "Salário: R$" + y.calcularSalario());
+
+  try{
+
+   boolean achou = false;
+
+   for(int i=0; i<departamentos.size(); i++){
+     if(sigla.equals(departamentos.get(i).getSigla())){
+      achou = true;
+     for(Funcionario y: departamentos.get(i).getFuncionarios()){
+     System.out.println("\nNome do funcionário:\n" + y.getNome() + "\nMatrícula:" + y.getMatricula() + "\nSalário: R$" + y.calcularSalario());
     }
    }
+   }
+   if(!achou){
+     throw new DepartamentoNaoEncontradoException("Departamento " + sigla + " não encontrado.");
+   } 
+   
+  }catch(DepartamentoNaoEncontradoException e){
+     System.out.println(e.getMessage());
   }
-
-  if(!achou){
-   throw new DepartamentoNaoEncontradoException("Departamento " + sigla + "não encontrado");
-  }
-  
   
 }
 
 public static void listTotal(){
    
+   System.out.println("Listagem total da empresa:");
+
    for(int i=0; i<departamentos.size(); i++){
-      System.out.print("Departamento:\n" + departamentos.get(i).getNome() + "\nLista de funcionários:\n");
        
-      for(Departamento y: departamentos){
-         
-         System.out.println("Número de funcionários:" + y.getFuncionarios().size());
+         Departamento y = departamentos.get(i);
  
          double soma_salarios = 0;
          
          for(Funcionario x: y.getFuncionarios()){
-            soma_salarios += y.getFuncionarios().get(i).calcularSalario();
+            soma_salarios += x.calcularSalario();
          }
 
-         System.out.println("Valor total da folha de pagamento: R$" + soma_salarios);
+         System.out.println("\nDepartamento: " + y.getNome() + "\nSigla: " + y.getSigla() + "\nNúmero de funcionários: " + y.getFuncionarios().size() + "\nValor total da folha de pagamento: R$" + soma_salarios);
          
-      }
    } 
 }
 
@@ -191,11 +236,11 @@ public static void folhaPagamento(){
 
    for(int i=0; i<departamentos.size(); i++){  
       for(Funcionario y: departamentos.get(i).getFuncionarios()){
-         System.out.println("Nome:" + y.getNome() + "\nSalário: R$" + y.calcularSalario());
+         System.out.println("\nNome:" + y.getNome() + "\nSalário: R$" + y.calcularSalario());
          soma_salarios += y.calcularSalario();
       }
    }
 
-   System.out.println("Total geral em saláriso: R$" + soma_salarios);
-}
+   System.out.println("\nTotal geral em salário: R$" + soma_salarios);
+ }
 }

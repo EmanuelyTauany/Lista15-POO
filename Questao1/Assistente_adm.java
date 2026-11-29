@@ -5,7 +5,7 @@ public class Assistente_adm extends Funcionario{
 
   @Override
   public double aplicarAumento(){
-   return super.getSalario_base() * 0.05;
+   return super.getSalario_base() * 1.05;
   }
   
   @Override
