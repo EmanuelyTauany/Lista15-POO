@@ -10,7 +10,7 @@ public class Teste {
         int resp;
         do{
 
-          System.out.print("MENU : Clientes\n1. Registrar novo pagamento\n2. Listar todos os pagamentos registrados de um cliente\n3. Exibir o cliente com maior volume compras realizadas\n4. Cadastrar cliente\nR=");
+          System.out.print("MENU : Clientes\n1. Registrar novo pagamento\n2. Listar todos os pagamentos registrados de um cliente\n3. Exibir o cliente com maior volume compras realizadas\n4. Cadastrar cliente\n0. Sair\nR=");
           resp = scanner.nextInt();
           scanner.nextLine();
 
@@ -49,6 +49,8 @@ public class Teste {
        System.out.println("Digite o CPF do cliente que realizará o pagamento:");
        String cpf = scanner.nextLine();
        
+       boolean achou = false;
+
        for(int i=0; i<clientes.size(); i++){
           
         if(cpf.equals(clientes.get(i).getCPF())){
@@ -60,7 +62,7 @@ public class Teste {
           
           do{
             try{
-              System.out.println("Digite o valor da compra:");
+              System.out.println("Digite o valor da compra, em reais:");
               valor_compra = scanner.nextDouble();
           
               if(valor_compra <= 0){
@@ -74,7 +76,7 @@ public class Teste {
 
           }while(valor_compra <= 0);
           
-
+          scanner.nextLine();
           System.out.println("Digite a data de pagamento:");
           String data_pagamento = scanner.nextLine();
 
@@ -86,12 +88,13 @@ public class Teste {
             int quant_parcelas = scanner.nextInt();
             
             PagamentoCartao pag_card = new PagamentoCartao(codigo_transacao, valor_compra, data_pagamento, quant_parcelas);
-           
+            clientes.get(i).getPagamentos().add(pag_card);
           }
        
           if(tipo_p == 2){
            PagamentoPix pag_pix = new PagamentoPix(codigo_transacao, valor_compra, data_pagamento);
-
+           clientes.get(i).getPagamentos().add(pag_pix);
+          
           }
         
           if(tipo_p == 3){
@@ -100,23 +103,43 @@ public class Teste {
           int quant_dias = scanner.nextInt();
           
           PagamentoBoleto pag_bo = new PagamentoBoleto(codigo_transacao, valor_compra, data_pagamento, quant_dias);
-        
+          clientes.get(i).getPagamentos().add(pag_bo);
+          
           }
-        } else{
 
-        }
+            achou = true;
+
+          break;
+        } 
+
        }   
+
+       if(!achou){
+        System.out.println("O CPF digitado não corresponde a nenhum cliente cadastrado.");
+       }else{
+        System.out.println("Pagamento realizado com sucesso!");
+       }
     }
 
     public static void listarPagamentos(){
        System.out.println("Digite qual nome do cliente que você deseja ver os pagamentos:");
        String nome = scanner.nextLine();
-       
+
+       System.out.print("\n");
+
+       int cont = 1;
        for(int i=0; i<clientes.size(); i++){
           if(nome.equals(clientes.get(i).getNome())){
             
+            if(clientes.get(i).getPagamentos().isEmpty()){
+             System.out.println("Nenhum pagamento cadastrado.");
+
+            }
+
             for(Pagamento y: clientes.get(i).getPagamentos()){
-              System.out.println("Pagamento" + (i+1) + ":\nCódigo de transação: " + y.getCodTrans() + "\nValor da compra: " + y.getValorCompra() + "\nData de pagamento: " + y.getDataPag());
+              
+              System.out.println("Pagamento " + (cont) + ":\nCódigo de transação: " + y.getCodTrans() + "\nValor da compra: R$" + y.getValorCompra() + "\nData de pagamento: " + y.getDataPag() + "\n");
+              cont++;
             } 
           }
        }
